@@ -2,6 +2,35 @@
 
 Status: implemented
 
+## Registering the companion filters
+
+The templates require four synchronous filters: `cogsInputValue`, `cogsString`,
+`cogsSelectedValues`, and `cogsErrorText`. The source helper registers them on a
+caller-owned environment. For example, from the package root:
+
+```js
+import nunjucks from 'nunjucks'
+import { registerFilters } from './src/nunjucks/index.mjs'
+
+const environment = new nunjucks.Environment(
+  new nunjucks.FileSystemLoader('./src/nunjucks'),
+  { autoescape: true }
+)
+
+registerFilters(environment)
+
+const html = environment.render('cogs/checkbox/index.njk', {
+  props: { name: 'updates', title: 'Receive updates', value: 'yes' }
+})
+```
+
+The four filter functions are also named exports for callers registering them
+individually. They return plain, unescaped data; keep autoescaping enabled in the
+environment. Defined default values take precedence over controlled values,
+including empty strings, zero, null, and empty multiple-selection arrays. Error
+text comes from the existing React-free error-message transformer. The helper
+does not import Nunjucks or register filters on a global environment.
+
 ## Objective
 
 Add Nunjucks exports that shadow the static HTML output of `shinkansen-cogs` React components, while preserving the existing React classes, inheritance hierarchy, and public exports.
