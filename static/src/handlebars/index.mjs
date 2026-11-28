@@ -254,10 +254,16 @@ function fieldView (props, cogType, id) {
   const isValueCog = !!props.isValueCog
   const isCheckCog = !!props.isCheckCog
   const isInputCog = !!props.isInputCog
-  const isTextareaCog = cogType === 'textarea'
+  // const isTextareaCog = cogType === 'textarea'
   const isSelectCog = cogType === 'select'
-  const hasValue = !!hasCogType || hasAttribute(props.value)
-  const value = hasCogType && !isCheckCog && props.defaultValue !== undefined ? String(props.defaultValue) : toInputValue(props.value)
+  // components don't have values
+  const hasValue = hasCogType && hasAttribute(props.value)
+  // radios and checkboxes cannot consume `props.defaultValue` so fall over to `props.value`
+  const value = (hasCogType && !isCheckCog && props.defaultValue !== undefined)
+    ? String(props.defaultValue)
+    : toInputValue(props.value)
+  const hasPlaceholder = !isCheckCog && !isSelectCog && hasAttribute(props.placeholder)
+  const placeholder = getAttribute(props.placeholder)
   const required = !!props.required
   const disabled = !!props.disabled
   const readOnly = !!props.readOnly
@@ -274,14 +280,13 @@ function fieldView (props, cogType, id) {
     id: getAttribute(id),
     hasValue,
     value,
-    hasType: !!cogType && !isTextareaCog && !isSelectCog,
-    type: cogType,
+    type: cogType, // input type
     hasTabIndex: hasAttribute(props.tabIndex),
     tabIndex: getAttribute(props.tabIndex),
     hasAccessKey: hasAttribute(props.accessKey),
     accessKey: getAttribute(props.accessKey),
-    hasPlaceholder: !isCheckCog && !isSelectCog && hasAttribute(props.placeholder),
-    placeholder: getAttribute(props.placeholder),
+    hasPlaceholder,
+    placeholder,
     required,
     disabled,
     readOnly,
