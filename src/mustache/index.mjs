@@ -6,6 +6,7 @@
  * @typedef {import('./index.mjs').PreparedView} PreparedView
  */
 import debug from 'debug'
+import classnames from 'classnames'
 
 import transformError from '#cogs/transformers/error-message'
 
@@ -36,16 +37,8 @@ function getAttribute (value) {
 /**
  * @param {unknown} value
  */
-function inputValue (value) {
+function toInputValue (value) {
   return value === undefined ? '' : String(value)
-}
-
-/**
- * @param {string} component
- * @param {string} cogType
- */
-function className (component, cogType) {
-  return cogType ? `${component} ${cogType}` : component
 }
 
 /**
@@ -53,15 +46,17 @@ function className (component, cogType) {
  * @param {string} cogType
  * @param {string | undefined} id
  */
-function titleView (props, cogType, id) {
+function titleView ({ title, required, disabled, readOnly }, cogType, id) {
+  const hasTitle = !!(id && title)
+
   return {
-    hasTitle: !!(id && props.title),
-    className: className('title', cogType),
+    hasTitle,
+    className: classnames('title', cogType),
     id: getAttribute(id),
-    text: props.title || '',
-    required: !!props.required,
-    disabled: !!props.disabled,
-    readOnly: !!props.readOnly
+    text: title || '',
+    required: !!(required),
+    disabled: !!(disabled),
+    readOnly: !!(readOnly)
   }
 }
 
@@ -69,19 +64,31 @@ function titleView (props, cogType, id) {
  * @param {Props} props
  * @param {string} cogType
  */
-function descriptionView (props, cogType) {
-  return { hasDescription: !!props.description, className: className('description', cogType), text: props.description || '' }
+function descriptionView ({ description }, cogType) {
+  const hasDescription = !!description
+
+  return {
+    hasDescription,
+    className: classnames('description', cogType),
+    text: description || ''
+  }
 }
 
 /**
  * @param {Props} props
  * @param {string} cogType
  */
-function errorMessageView (props, cogType) {
+function errorMessageView ({ errorMessage }, cogType) {
+  const hasErrorMessage = !!errorMessage
+  let error
+  if (hasErrorMessage) {
+    error = transformError(errorMessage)
+  }
+
   return {
-    hasErrorMessage: !!props.errorMessage,
-    className: className('error-message', cogType),
-    text: props.errorMessage ? transformError(props.errorMessage).text : ''
+    hasErrorMessage,
+    className: classnames('error-message', cogType),
+    text: error?.text ?? ''
   }
 }
 
@@ -92,7 +99,7 @@ function errorMessageView (props, cogType) {
 function selectedValues (props) {
   const value = props.defaultValue === undefined ? props.value : props.defaultValue
   if (props.multiple && Array.isArray(value)) return value.map(String)
-  return [props.defaultValue === undefined ? inputValue(value) : String(value)]
+  return [props.defaultValue === undefined ? toInputValue(value) : String(value)]
 }
 
 /**
@@ -113,7 +120,7 @@ function optionViews (items, selectedValues) {
     if (!isGroup && typeof item.text !== 'string') throw new TypeError('Mustache select options require a text string')
 
     const option = isGroup ? null : item
-    const hasValue = Boolean(option && hasAttribute(option.value)) // null && hasAttribute(null.value) === null
+    const hasValue = !!(option && hasAttribute(option.value)) // null && hasAttribute(null.value) === null
 
     return {
       isGroup,
@@ -139,13 +146,16 @@ function optionViews (items, selectedValues) {
 function fieldView (props, cogType, id) {
   const isCheckCog = cogType === 'checkbox' || cogType === 'radio'
   const hasValue = !!cogType || hasAttribute(props.value)
-  const value = cogType && !isCheckCog && props.defaultValue !== undefined ? String(props.defaultValue) : inputValue(props.value)
+  const value = cogType && !isCheckCog && props.defaultValue !== undefined ? String(props.defaultValue) : toInputValue(props.value)
   const isTextareaCog = cogType === 'textarea'
   const isSelectCog = cogType === 'select'
+  const required = !!props.required
+  const disabled = !!props.disabled
+  const readOnly = !!props.readOnly
   const checked = isCheckCog && (typeof props.checked === 'boolean' ? props.checked : !!props.defaultChecked)
 
   return {
-    className: className('input', cogType),
+    className: classnames('input', cogType),
     hasName: hasAttribute(props.name),
     name: getAttribute(props.name),
     hasId: hasAttribute(id),
@@ -160,9 +170,9 @@ function fieldView (props, cogType, id) {
     accessKey: getAttribute(props.accessKey),
     hasPlaceholder: !isCheckCog && !isSelectCog && hasAttribute(props.placeholder),
     placeholder: getAttribute(props.placeholder),
-    required: !!props.required,
-    disabled: !!props.disabled,
-    readOnly: !!props.readOnly,
+    required,
+    disabled,
+    readOnly,
     checked,
     ...(isSelectCog
       ? {
@@ -191,14 +201,12 @@ export function prepareView (name, props = {}) {
       const title = titleView(props, cogType, id)
       const description = descriptionView(props, cogType)
       const errorMessage = errorMessageView(props, cogType)
-      const className = [
-        'cog',
-        props.required && 'required',
-        props.disabled && 'disabled',
-        props.readOnly && 'readOnly',
-        props.errorMessage && 'error',
-        cogType
-      ].filter(Boolean).join(' ')
+      const className = classnames('cog', {
+        required: !!props.required,
+        disabled: !!props.disabled,
+        readOnly: !!props.readOnly,
+        error: !!props.errorMessage
+      }, cogType)
 
       return {
         className,

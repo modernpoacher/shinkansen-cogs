@@ -70,7 +70,7 @@ export default [
   },
   /**
    *  Storybook config
-   */ // @ts-ignore
+   */
   ...storybookPlugin.configs['flat/recommended'],
   /**
    *  Standard config
@@ -167,6 +167,19 @@ export default [
     },
     rules: {
       ...reactRules
+    }
+  }),
+  standard({
+    files: [
+      'stories/state/**/*.jsx'
+    ],
+    plugins: {
+      ...reactPlugins
+    },
+    rules: {
+      ...reactRules,
+      '@eslint-react/no-children-map': 'off',
+      '@eslint-react/no-clone-element': 'off'
     }
   }),
   /**

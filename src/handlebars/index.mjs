@@ -6,12 +6,96 @@
  * @typedef {import('./index.mjs').PreparedView} PreparedView
  */
 import debug from 'debug'
+import {
+  join
+} from 'node:path'
+import {
+  readFileSync
+} from 'node:fs'
+import classnames from 'classnames'
 
 import transformError from '#cogs/transformers/error-message'
 
 const log = debug('shinkansen-cogs')
 
 log('`shinkansen` is awake')
+
+/**
+ * @type {readonly string[]}
+ */
+export const TEMPLATE_NAMES = Object.freeze(
+  [
+    'checkbox',
+    'email',
+    'number',
+    'password',
+    'radio',
+    'select',
+    'text',
+    'textarea'
+  ].flatMap((cog) => [
+    `shinkansen-cogs/cogs/${cog}`,
+    [
+      'description',
+      'error-message',
+      'field',
+      'title'
+    ].map((component) => `shinkansen-cogs/cogs/${cog}/${component}`)
+  ].flat()).concat([
+    'shinkansen-cogs/components/description',
+    'shinkansen-cogs/components/error-message',
+    'shinkansen-cogs/components/field',
+    'shinkansen-cogs/components/title',
+    'shinkansen-cogs/components/common/disabled',
+    'shinkansen-cogs/components/common/readonly',
+    'shinkansen-cogs/components/common/required',
+    'shinkansen-cogs/components/common/text-content'
+  ])
+)
+
+/**
+ * @type {readonly Map<string, string>}
+ */
+const TEMPLATES_MAP = new Map(
+  TEMPLATE_NAMES.map((templateName) => {
+    const fileName = templateName.match(/^(?:shinkansen-cogs\/(.+))/)?.[1]
+
+    try {
+      const filePath = fileName + '.hbs'
+      const value = readFileSync(new URL(filePath, import.meta.url), 'utf8')
+
+      return [
+        templateName,
+        value
+      ]
+    } catch {
+      const filePath = join(fileName, 'index.hbs')
+      const value = readFileSync(new URL(filePath, import.meta.url), 'utf8')
+
+      return [
+        templateName,
+        value
+      ]
+    }
+  }))
+
+/**
+ * Get a Handlebars template source string.
+ * @param {string} templateName
+ * @returns {string}
+ */
+export function getTemplateSource (templateName) {
+  if (TEMPLATES_MAP.has(templateName)) return TEMPLATES_MAP.get(templateName)
+  throw new TypeError(`Unknown template "${templateName}"`)
+}
+
+/**
+ * Get Handlebars partials mapped to their template source strings.
+ * @returns {Record<string, string>}
+ */
+export function getPartials () {
+  return Object.fromEntries(TEMPLATES_MAP.entries())
+}
 
 /**
  * @param {unknown} value
@@ -36,16 +120,8 @@ function getAttribute (value) {
 /**
  * @param {unknown} value
  */
-function inputValue (value) {
+function toInputValue (value) {
   return value === undefined ? '' : String(value)
-}
-
-/**
- * @param {string} component
- * @param {string} cogType
- */
-function className (component, cogType) {
-  return cogType ? `${component} ${cogType}` : component
 }
 
 /**
@@ -53,15 +129,17 @@ function className (component, cogType) {
  * @param {string} cogType
  * @param {string | undefined} id
  */
-function titleView (props, cogType, id) {
+function titleView ({ title, required, disabled, readOnly }, cogType, id) {
+  const hasTitle = !!(id && title)
+
   return {
-    hasTitle: !!(id && props.title),
-    className: className('title', cogType),
+    hasTitle,
+    className: classnames('title', cogType),
     id: getAttribute(id),
-    text: props.title || '',
-    required: !!props.required,
-    disabled: !!props.disabled,
-    readOnly: !!props.readOnly
+    text: title || '',
+    required: !!(required),
+    disabled: !!(disabled),
+    readOnly: !!(readOnly)
   }
 }
 
@@ -69,19 +147,31 @@ function titleView (props, cogType, id) {
  * @param {Props} props
  * @param {string} cogType
  */
-function descriptionView (props, cogType) {
-  return { hasDescription: !!props.description, className: className('description', cogType), text: props.description || '' }
+function descriptionView ({ description }, cogType) {
+  const hasDescription = !!description
+
+  return {
+    hasDescription,
+    className: classnames('description', cogType),
+    text: description || ''
+  }
 }
 
 /**
  * @param {Props} props
  * @param {string} cogType
  */
-function errorMessageView (props, cogType) {
+function errorMessageView ({ errorMessage }, cogType) {
+  const hasErrorMessage = !!errorMessage
+  let error
+  if (hasErrorMessage) {
+    error = transformError(errorMessage)
+  }
+
   return {
-    hasErrorMessage: !!props.errorMessage,
-    className: className('error-message', cogType),
-    text: props.errorMessage ? transformError(props.errorMessage).text : ''
+    hasErrorMessage,
+    className: classnames('error-message', cogType),
+    text: error?.text ?? ''
   }
 }
 
@@ -92,7 +182,7 @@ function errorMessageView (props, cogType) {
 function selectedValues (props) {
   const value = props.defaultValue === undefined ? props.value : props.defaultValue
   if (props.multiple && Array.isArray(value)) return value.map(String)
-  return [props.defaultValue === undefined ? inputValue(value) : String(value)]
+  return [props.defaultValue === undefined ? toInputValue(value) : String(value)]
 }
 
 /**
@@ -113,7 +203,7 @@ function optionViews (items, selectedValues) {
     if (!isGroup && typeof item.text !== 'string') throw new TypeError('Handlebars select options require a text string')
 
     const option = isGroup ? null : item
-    const hasValue = Boolean(option && hasAttribute(option.value)) // null && hasAttribute(null.value) === null
+    const hasValue = !!(option && hasAttribute(option.value)) // null && hasAttribute(null.value) === null
 
     return {
       isGroup,
@@ -137,15 +227,24 @@ function optionViews (items, selectedValues) {
  * @returns {FieldView}
  */
 function fieldView (props, cogType, id) {
-  const isCheckCog = cogType === 'checkbox' || cogType === 'radio'
-  const hasValue = !!cogType || hasAttribute(props.value)
-  const value = cogType && !isCheckCog && props.defaultValue !== undefined ? String(props.defaultValue) : inputValue(props.value)
+  const hasCogType = !!cogType
+  const isValueCog = !!props.isValueCog
+  const isCheckCog = !!props.isCheckCog
+  const isInputCog = !!props.isInputCog
   const isTextareaCog = cogType === 'textarea'
   const isSelectCog = cogType === 'select'
+  const hasValue = !!hasCogType || hasAttribute(props.value)
+  const value = hasCogType && !isCheckCog && props.defaultValue !== undefined ? String(props.defaultValue) : toInputValue(props.value)
+  const required = !!props.required
+  const disabled = !!props.disabled
+  const readOnly = !!props.readOnly
   const checked = isCheckCog && (typeof props.checked === 'boolean' ? props.checked : !!props.defaultChecked)
 
   return {
-    className: className('input', cogType),
+    isCheckCog,
+    isValueCog,
+    isInputCog,
+    className: classnames('input', cogType),
     hasName: hasAttribute(props.name),
     name: getAttribute(props.name),
     hasId: hasAttribute(id),
@@ -160,9 +259,9 @@ function fieldView (props, cogType, id) {
     accessKey: getAttribute(props.accessKey),
     hasPlaceholder: !isCheckCog && !isSelectCog && hasAttribute(props.placeholder),
     placeholder: getAttribute(props.placeholder),
-    required: !!props.required,
-    disabled: !!props.disabled,
-    readOnly: !!props.readOnly,
+    required,
+    disabled,
+    readOnly,
     checked,
     ...(isSelectCog
       ? {
@@ -176,43 +275,56 @@ function fieldView (props, cogType, id) {
 /**
  * Resolve static component behaviour into unescaped, JSON-serialisable data.
  * No rendering engine, filesystem access, or React is used here.
- * @param {string} name
+ * @param {string} templateName
  * @param {Props} [props]
  * @returns {PreparedView}
  */
-export function prepareView (name, props = {}) {
-  const parts = name.replace(/\.hbs$/, '').split('/')
-  const cogType = parts[0] === 'cogs' ? parts[1] : ''
-  const part = parts[parts.length - 1]
+export function prepareView (templateName, props = {}) {
+  const cog = templateName.match(/^(?:shinkansen-cogs\/cogs\/([\w-]+)|shinkansen-cogs\/components\/)/)?.[1] // templateName.match(/(?:\/cogs\/(\w+)|\/components)/)?.[1] // templateName.match(/(?:\/cogs\/(\w+))/)?.[1]
+  const component = templateName.match(/.+\/(.+)$/)?.[1]
+  const isCog = !!((cog && component) && (cog === component))
+  const isComponent = !!(component && (cog !== component))
 
-  switch (part) {
-    case 'index': {
-      const id = props.id || props.name
-      const title = titleView(props, cogType, id)
-      const description = descriptionView(props, cogType)
-      const errorMessage = errorMessageView(props, cogType)
-      const className = [
-        'cog',
-        props.required && 'required',
-        props.disabled && 'disabled',
-        props.readOnly && 'readOnly',
-        props.errorMessage && 'error',
-        cogType
-      ].filter(Boolean).join(' ')
+  if (isCog) {
+    const id = props.id || props.name
+    const title = titleView(props, cog, id)
+    const description = descriptionView(props, cog)
+    const errorMessage = errorMessageView(props, cog)
+    const className = classnames('cog', {
+      required: !!props.required,
+      disabled: !!props.disabled,
+      readOnly: !!props.readOnly,
+      error: !!props.errorMessage
+    }, cog)
 
-      return {
-        className,
-        field: fieldView(props, cogType, id),
-        title: title.hasTitle ? title : false,
-        description: description.hasDescription ? description : false,
-        errorMessage: errorMessage.hasErrorMessage ? errorMessage : false
-      }
+    const isValueCog = !!(cog !== 'checkbox' && cog !== 'radio')
+    const isCheckCog = !!(cog === 'checkbox' || cog === 'radio')
+    const isInputCog = !!(cog !== 'select' && cog !== 'textarea')
+
+    return {
+      className,
+      field: fieldView({ isValueCog, isCheckCog, isInputCog, ...props }, cog, id),
+      title: title.hasTitle ? title : false,
+      description: description.hasDescription ? description : false,
+      errorMessage: errorMessage.hasErrorMessage ? errorMessage : false
     }
-    case 'title': return titleView(props, cogType, props.id)
-    case 'description': return descriptionView(props, cogType)
-    case 'error-message': return errorMessageView(props, cogType)
-    case 'field': return fieldView(props, cogType, props.id)
-    case 'text-content': return { hasText: !!props.textContent, text: props.textContent || '' }
-    default: return {}
   }
+
+  if (isComponent) {
+    switch (component) {
+      case 'description': return descriptionView(props, cog)
+      case 'error-message': return errorMessageView(props, cog)
+      case 'field': {
+        const isValueCog = !!(cog && (cog !== 'checkbox' && cog !== 'radio'))
+        const isCheckCog = !!(cog && (cog === 'checkbox' || cog === 'radio'))
+        const isInputCog = !!(cog && (cog !== 'select' && cog !== 'textarea'))
+
+        return fieldView({ isValueCog, isCheckCog, isInputCog, ...props }, cog, props.id)
+      }
+      case 'title': return titleView(props, cog, props.id)
+      case 'text-content': return { hasText: !!props.textContent, text: props.textContent || '' }
+    }
+  }
+
+  return {}
 }

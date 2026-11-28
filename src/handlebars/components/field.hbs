@@ -1,1 +1,10 @@
-{{> "shinkansen-cogs/components/input" this}}
+{{#*inline "attributes"}}
+{{#if hasName}} name="{{name}}"{{/if}}{{#if hasId}} id="{{id}}"{{/if}}{{#if required}} required=""{{/if}}{{#if disabled}} disabled=""{{/if}}{{#if readOnly}} readonly=""{{/if}}{{#if hasTabIndex}} tabindex="{{tabIndex}}"{{/if}}{{#if hasAccessKey}} accesskey="{{accessKey}}"{{/if}}{{#if hasPlaceholder}} placeholder="{{placeholder}}"{{/if}} class="{{className}}"{{#if hasType}} type="{{type}}"{{/if}}{{#if hasValue}} value="{{value}}"{{/if}}
+{{/inline}}
+{{#if isValueCog}}
+<input{{> attributes this}}>
+{{/if}}
+{{#if isCheckCog}}
+<input{{> attributes this}}{{#if checked}} checked=""{{/if}}>
+{{else}}
+{{/if}}

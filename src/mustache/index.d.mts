@@ -124,14 +124,14 @@ export interface CogView {
 
 export type PreparedView = CogView | FieldView | TitleView | DescriptionView | ErrorMessageView | TextView | MarkerView
 
-export type CogKind = 'checkbox' | 'email' | 'number' | 'password' | 'radio' | 'select' | 'text' | 'textarea'
+export type CogType = 'checkbox' | 'email' | 'number' | 'password' | 'radio' | 'select' | 'text' | 'textarea'
 
-export type ViewTemplateName =
-  | `cogs/${CogKind}/index.mustache` |
-  `cogs/${CogKind}/field.mustache` |
-  `cogs/${CogKind}/title.mustache` |
-  `cogs/${CogKind}/description.mustache` |
-  `cogs/${CogKind}/error-message.mustache` |
+export type ViewTemplateName = |
+  `cogs/${CogType}/index.mustache` |
+  `cogs/${CogType}/field.mustache` |
+  `cogs/${CogType}/title.mustache` |
+  `cogs/${CogType}/description.mustache` |
+  `cogs/${CogType}/error-message.mustache` |
   'components/field.mustache' |
   'components/title.mustache' |
   'components/description.mustache' |
@@ -145,11 +145,11 @@ export type ViewTemplateName =
 export declare const viewTemplateNames: readonly ViewTemplateName[]
 
 export interface PrepareView {
-  (name: `cogs/${CogKind}/index.mustache`, props?: Props): CogView
-  (name: `cogs/${CogKind}/field.mustache` | 'components/field.mustache', props?: Props): FieldView
-  (name: `cogs/${CogKind}/title.mustache` | 'components/title.mustache', props?: Props): TitleView
-  (name: `cogs/${CogKind}/description.mustache` | 'components/description.mustache', props?: Props): DescriptionView
-  (name: `cogs/${CogKind}/error-message.mustache` | 'components/error-message.mustache', props?: Props): ErrorMessageView
+  (name: `cogs/${CogType}/index.mustache`, props?: Props): CogView
+  (name: `cogs/${CogType}/field.mustache` | 'components/field.mustache', props?: Props): FieldView
+  (name: `cogs/${CogType}/title.mustache` | 'components/title.mustache', props?: Props): TitleView
+  (name: `cogs/${CogType}/description.mustache` | 'components/description.mustache', props?: Props): DescriptionView
+  (name: `cogs/${CogType}/error-message.mustache` | 'components/error-message.mustache', props?: Props): ErrorMessageView
   (name: 'components/common/text-content.mustache', props?: Props): TextView
   (name: 'components/common/required.mustache' | 'components/common/disabled.mustache' | 'components/common/readonly.mustache', props?: Props): MarkerView
   (name: string, props?: Props): PreparedView

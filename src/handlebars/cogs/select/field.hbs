@@ -1,1 +1,14 @@
-{{> "shinkansen-cogs/components/select" this}}
+{{#*inline "options"}}
+{{#each options}}{{#if isGroup}}{{> optiongroup this}}{{else}}{{> option this}}{{/if}}{{/each}}
+{{/inline}}
+{{#*inline "option"}}
+<option{{#if hasValue}} value="{{value}}"{{/if}}{{#if hasLabel}} label="{{label}}"{{/if}}{{#if disabled}} disabled=""{{/if}}{{#if selected}} selected=""{{/if}}>{{text}}</option>
+{{/inline}}
+{{#*inline "optiongroup"}}
+<optgroup{{#if hasLabel}} label="{{label}}"{{/if}}{{#if disabled}} disabled=""{{/if}}>
+{{#each options}}{{> option this}}{{/each}}
+</optgroup>
+{{/inline}}
+<select{{#if hasName}} name="{{name}}"{{/if}}{{#if hasId}} id="{{id}}"{{/if}}{{#if required}} required=""{{/if}}{{#if disabled}} disabled=""{{/if}}{{#if readOnly}} readonly=""{{/if}}{{#if hasTabIndex}} tabindex="{{tabIndex}}"{{/if}}{{#if hasAccessKey}} accesskey="{{accessKey}}"{{/if}}{{#if hasPlaceholder}} placeholder="{{placeholder}}"{{/if}} class="{{className}}"{{#if multiple}} multiple=""{{/if}}>
+{{> options this}}
+</select>

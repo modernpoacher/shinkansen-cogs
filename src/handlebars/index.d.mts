@@ -19,7 +19,6 @@ export interface OptionGroupType {
 
 export type OptionsType = ReadonlyArray<OptionType | OptionGroupType>
 
-/** Static props; select options replace React children. Callbacks and refs are ignored. */
 export interface Props {
   name?: string
   id?: string
@@ -39,9 +38,9 @@ export interface Props {
   multiple?: boolean
   errorMessage?: ErrorDefinitionType | null
   options?: OptionsType
-  onChange?: unknown
-  onClick?: unknown
-  fieldRef?: unknown
+  isValueCog?: boolean
+  isCheckCog?: boolean
+  isInputCog?: boolean
 }
 
 export interface TextView {
@@ -49,7 +48,6 @@ export interface TextView {
   text: string
 }
 
-/** Fixed marker partials do not consume view data. */
 export type StaticView = Record<string, never>
 
 export interface TitleView {
@@ -74,7 +72,6 @@ export interface ErrorMessageView {
   text: string
 }
 
-/** Every property is present, so partial lookup cannot inherit absent option fields. */
 export interface OptionView {
   isOption: boolean
   isGroup: boolean
@@ -85,7 +82,7 @@ export interface OptionView {
   text: string
   disabled: boolean
   selected: boolean
-  options: OptionView[]
+  options?: OptionView[]
 }
 
 export interface FieldView {
@@ -97,7 +94,7 @@ export interface FieldView {
   hasValue: boolean
   value: string
   hasType: boolean
-  type: string
+  type: string | undefined
   hasTabIndex: boolean
   tabIndex: string
   hasAccessKey: boolean
@@ -108,8 +105,11 @@ export interface FieldView {
   disabled: boolean
   readOnly: boolean
   checked: boolean
-  multiple: boolean
-  options: OptionView[]
+  multiple?: boolean
+  options?: OptionView[]
+  isValueCog: boolean
+  isCheckCog: boolean
+  isInputCog: boolean
 }
 
 export interface CogView {
@@ -122,36 +122,36 @@ export interface CogView {
 
 export type PreparedView = CogView | FieldView | TitleView | DescriptionView | ErrorMessageView | TextView | StaticView
 
-export type CogKind = 'checkbox' | 'email' | 'number' | 'password' | 'radio' | 'select' | 'text' | 'textarea'
+export type CogType = 'checkbox' | 'email' | 'number' | 'password' | 'radio' | 'select' | 'text' | 'textarea'
 
-export type ViewTemplateName =
-  | `cogs/${CogKind}/index.hbs` |
-  `cogs/${CogKind}/field.hbs` |
-  `cogs/${CogKind}/title.hbs` |
-  `cogs/${CogKind}/description.hbs` |
-  `cogs/${CogKind}/error-message.hbs` |
-  'components/field.hbs' |
-  'components/title.hbs' |
-  'components/description.hbs' |
-  'components/error-message.hbs' |
-  'components/common/text-content.hbs' |
-  'components/common/required.hbs' |
-  'components/common/disabled.hbs' |
-  'components/common/readonly.hbs'
+export type ComponentType = 'description' | 'error-message' | 'field' | 'title'
 
-/** Names that accept raw component props through prepareView(). */
-export declare const viewTemplateNames: readonly ViewTemplateName[]
+export type ViewTemplateName = |
+  `shinkansen-cogs/cogs/${CogType}` |
+  `shinkansen-cogs/cogs/${CogType}/${ComponentType}` |
+  `shinkansen-cogs/components/${ComponentType}` |
+  'shinkansen-cogs/components/common/text-content' |
+  'shinkansen-cogs/components/common/required' |
+  'shinkansen-cogs/components/common/disabled' |
+  'shinkansen-cogs/components/common/readonly'
 
 export interface PrepareView {
-  (name: `cogs/${CogKind}/index.hbs`, props?: Props): CogView
-  (name: `cogs/${CogKind}/field.hbs` | 'components/field.hbs', props?: Props): FieldView
-  (name: `cogs/${CogKind}/title.hbs` | 'components/title.hbs', props?: Props): TitleView
-  (name: `cogs/${CogKind}/description.hbs` | 'components/description.hbs', props?: Props): DescriptionView
-  (name: `cogs/${CogKind}/error-message.hbs` | 'components/error-message.hbs', props?: Props): ErrorMessageView
-  (name: 'components/common/text-content.hbs', props?: Props): TextView
-  (name: 'components/common/required.hbs' | 'components/common/disabled.hbs' | 'components/common/readonly.hbs', props?: Props): StaticView
+  (name: `shinkansen-cogs/cogs/${CogType}`, props?: Props): CogView
+  (name: `shinkansen-cogs/cogs/${CogType}/field` | 'shinkansen-cogs/components/field', props?: Props): FieldView
+  (name: `shinkansen-cogs/cogs/${CogType}/title` | 'shinkansen-cogs/components/title', props?: Props): TitleView
+  (name: `shinkansen-cogs/cogs/${CogType}/description` | 'shinkansen-cogs/components/description', props?: Props): DescriptionView
+  (name: `shinkansen-cogs/cogs/${CogType}/error-message` | 'shinkansen-cogs/components/error-message', props?: Props): ErrorMessageView
+  (name: 'shinkansen-cogs/components/common/text-content', props?: Props): TextView
+  (name: 'shinkansen-cogs/components/common/required' | 'shinkansen-cogs/components/common/disabled' | 'shinkansen-cogs/components/common/readonly', props?: Props): StaticView
   (name: string, props?: Props): PreparedView
 }
 
-/** Returns unescaped, JSON-serialisable data. Throws for an unknown template name. */
+export declare const TEMPLATE_NAMES: readonly ViewTemplateName[]
+
+export declare function getTemplateSource (
+  templateName: string
+): string
+
+export declare function getPartials (): Record<string, string>
+
 export declare const prepareView: PrepareView

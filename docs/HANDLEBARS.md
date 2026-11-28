@@ -200,7 +200,6 @@ Expose a React-free Node entry point at `shinkansen-cogs/handlebars`, supporting
 | --- | --- |
 | `templatesPath` | Absolute directory containing the Handlebars assets |
 | `templateNames` | All supported asset filenames relative to that directory |
-| `viewTemplateNames` | Public component filenames accepted by `prepareView()` |
 | `getTemplateSource(name)` | Read a supported template source string |
 | `getPartials()` | Return namespaced partial names mapped to source strings |
 | `prepareView(name, props)` | Produce plain component view data |
