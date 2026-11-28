@@ -99,6 +99,7 @@ export function getPartials () {
 
 /**
  * @param {unknown} value
+ * @returns {boolean}
  */
 function hasAttribute (value) {
   return (
@@ -112,6 +113,7 @@ function hasAttribute (value) {
 
 /**
  * @param {unknown} value
+ * @returns {string}
  */
 function getAttribute (value) {
   return hasAttribute(value) ? String(value) : ''
@@ -130,17 +132,21 @@ function toInputValue (value) {
  * @param {string | undefined} id
  */
 function titleView ({ title, required, disabled, readOnly }, cogType, id) {
-  const hasTitle = !!(id && title)
+  const hasTitle = !!(title && id)
 
-  return {
-    hasTitle,
-    className: classnames('title', cogType),
-    id: getAttribute(id),
-    text: title || '',
-    required: !!(required),
-    disabled: !!(disabled),
-    readOnly: !!(readOnly)
+  if (hasTitle) {
+    return {
+      hasTitle,
+      className: classnames('title', cogType),
+      id: getAttribute(id),
+      text: title || '',
+      required: !!(required),
+      disabled: !!(disabled),
+      readOnly: !!(readOnly)
+    }
   }
+
+  return {}
 }
 
 /**
@@ -150,11 +156,15 @@ function titleView ({ title, required, disabled, readOnly }, cogType, id) {
 function descriptionView ({ description }, cogType) {
   const hasDescription = !!description
 
-  return {
-    hasDescription,
-    className: classnames('description', cogType),
-    text: description || ''
+  if (hasDescription) {
+    return {
+      hasDescription,
+      className: classnames('description', cogType),
+      text: description || ''
+    }
   }
+
+  return {}
 }
 
 /**
@@ -163,16 +173,18 @@ function descriptionView ({ description }, cogType) {
  */
 function errorMessageView ({ errorMessage }, cogType) {
   const hasErrorMessage = !!errorMessage
-  let error
+
   if (hasErrorMessage) {
-    error = transformError(errorMessage)
+    const { text } = transformError(errorMessage)
+
+    return {
+      hasErrorMessage,
+      className: classnames('error-message', cogType),
+      text
+    }
   }
 
-  return {
-    hasErrorMessage,
-    className: classnames('error-message', cogType),
-    text: error?.text ?? ''
-  }
+  return {}
 }
 
 /**
@@ -186,40 +198,47 @@ function selectedValues (props) {
 }
 
 /**
- * @param {OptionsType} items
+ * @param {OptionsType} options
  * @param {string[]} selectedValues
  * @returns {OptionView[]}
  */
-function optionViews (items, selectedValues) {
-  if (!Array.isArray(items)) throw new TypeError('Handlebars select options must be an array')
+function optionViews (options, selectedValues) {
+  return options.map((option) => {
+    const isGroup = 'options' in option
 
-  return items.map((item) => {
-    if (!item || typeof item !== 'object') throw new TypeError('Handlebars select options must be option or group objects')
+    if (isGroup) {
+      const hasLabel = hasAttribute(option.label)
+      const label = getAttribute(option.label)
+      const disabled = !!option.disabled
 
-    const isGroup = 'options' in item
-    if (isGroup && (typeof item.label !== 'string' || !Array.isArray(item.options))) {
-      throw new TypeError('Handlebars select groups require a label string and an options array')
+      return {
+        isGroup,
+        hasLabel,
+        label,
+        disabled,
+        options: optionViews(option.options, selectedValues)
+      }
     }
-    if (!isGroup && typeof item.text !== 'string') throw new TypeError('Handlebars select options require a text string')
 
-    const option = isGroup ? null : item
-    const hasValue = !!(option && hasAttribute(option.value)) // null && hasAttribute(null.value) === null
-    const value = option ? getAttribute(option.value) : ''
-    const hasText = !!(option && hasAttribute(option.text))
-    const text = option ? getAttribute(option.text) : ''
+    const hasLabel = hasAttribute(option.label)
+    const label = getAttribute(option.label)
+    const hasValue = hasAttribute(option.value) // null && hasAttribute(null.value) === null
+    const value = getAttribute(option.value)
+    const hasText = hasAttribute(option.text)
+    const text = getAttribute(option.text)
+    const disabled = !!option.disabled
+    const selected = selectedValues.includes(String(value ?? text))
 
     return {
-      isGroup,
-      isOption: !isGroup,
+      isOption: true,
+      hasLabel,
+      label,
       hasValue,
       value,
-      hasLabel: hasAttribute(item.label),
-      label: getAttribute(item.label),
       hasText,
       text,
-      disabled: !!item.disabled,
-      selected: !!option && selectedValues.includes(String(value ?? text)),
-      ...(isGroup ? { options: optionViews(item.options, selectedValues) } : {})
+      disabled,
+      selected
     }
   })
 }

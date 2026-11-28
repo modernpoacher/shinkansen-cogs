@@ -97,6 +97,7 @@ export default [
   standard({
     files: [
       'src/**/*.{mjs,cjs,mts,cts}',
+      'static/src/**/*.{mjs,cjs,mts,cts}',
       'stories/**/*.{mjs,cjs,mts,cts}'
     ],
     languageOptions: {
@@ -149,8 +150,7 @@ export default [
   standard({
     files: [
       'src/**/__tests__/**/*.jsx',
-      'stories/**/__tests__/**/*.jsx',
-      'jest.*.mjs'
+      'stories/**/__tests__/**/*.jsx'
     ],
     languageOptions: {
       parserOptions: {
@@ -203,6 +203,7 @@ export default [
   typescript({
     files: [
       'src/**/*.{mts,cts}',
+      'static/src/**/*.{mts,cts}',
       'test/**/*.{mts,cts}'
     ],
     languageOptions: {

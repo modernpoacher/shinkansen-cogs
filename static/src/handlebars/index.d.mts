@@ -73,12 +73,13 @@ export interface ErrorMessageView {
 }
 
 export interface OptionView {
-  isOption: boolean
   isGroup: boolean
-  hasValue: boolean
-  value: string
+  isOption: boolean
   hasLabel: boolean
   label: string
+  hasValue: boolean
+  value: string
+  hasText: boolean
   text: string
   disabled: boolean
   selected: boolean
