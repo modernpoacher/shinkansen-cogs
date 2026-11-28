@@ -10,10 +10,10 @@ caller-owned environment. For example, from the package root:
 
 ```js
 import nunjucks from 'nunjucks'
-import { registerFilters } from './src/nunjucks/index.mjs'
+import { registerFilters } from './static/src/nunjucks/index.mjs'
 
 const environment = new nunjucks.Environment(
-  new nunjucks.FileSystemLoader('./src/nunjucks'),
+  new nunjucks.FileSystemLoader('./static/src/nunjucks'),
   { autoescape: true }
 )
 
@@ -41,7 +41,7 @@ The implementation should be additive. Consumers should be able to choose React 
 
 React can resolve the existing class hierarchy when rendering components to HTML. There is no need to flatten or rewrite the classes first.
 
-For example, `src/js/cogs/checkbox/description/index.jsx` defines `CheckboxDescription`, which overrides `getClassName()` and inherits its rendering implementation through `Description`. Rendering this component through React produces the final markup with the inherited structure and the checkbox class applied.
+For example, `static/src/js/cogs/checkbox/description/index.jsx` defines `CheckboxDescription`, which overrides `getClassName()` and inherits its rendering implementation through `Description`. Rendering this component through React produces the final markup with the inherited structure and the checkbox class applied.
 
 The main design decision is whether the new exports represent frozen component instances or reusable templates that accept new props.
 
@@ -102,7 +102,7 @@ This approach accepts new props and retains React as the single rendering implem
 Add a parallel template tree that mirrors useful public component paths:
 
 ```text
-src/nunjucks/
+static/src/nunjucks/
   components/description.njk
   cogs/checkbox/description.njk
   cogs/checkbox/index.njk

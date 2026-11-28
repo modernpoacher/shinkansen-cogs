@@ -51,7 +51,7 @@ This accepts fresh props and retains React as the rendering implementation, but 
 Add a parallel template tree mirroring useful public component paths:
 
 ```text
-src/mustache/
+static/src/mustache/
   index.mjs
   index.cjs
   prepare-view.mjs

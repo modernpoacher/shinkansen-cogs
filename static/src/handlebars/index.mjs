@@ -193,7 +193,7 @@ function selectedValues (props) {
 function optionViews (items, selectedValues) {
   if (!Array.isArray(items)) throw new TypeError('Handlebars select options must be an array')
 
-  return items.map(item => {
+  return items.map((item) => {
     if (!item || typeof item !== 'object') throw new TypeError('Handlebars select options must be option or group objects')
 
     const isGroup = 'options' in item
@@ -204,17 +204,21 @@ function optionViews (items, selectedValues) {
 
     const option = isGroup ? null : item
     const hasValue = !!(option && hasAttribute(option.value)) // null && hasAttribute(null.value) === null
+    const value = option ? getAttribute(option.value) : ''
+    const hasText = !!(option && hasAttribute(option.text))
+    const text = option ? getAttribute(option.text) : ''
 
     return {
       isGroup,
       isOption: !isGroup,
       hasValue,
-      value: option ? getAttribute(option.value) : '',
+      value,
       hasLabel: hasAttribute(item.label),
       label: getAttribute(item.label),
-      text: option ? option.text : '',
+      hasText,
+      text,
       disabled: !!item.disabled,
-      selected: !!option && selectedValues.includes(String(option.value ?? option.text)),
+      selected: !!option && selectedValues.includes(String(value ?? text)),
       ...(isGroup ? { options: optionViews(item.options, selectedValues) } : {})
     }
   })

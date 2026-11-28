@@ -53,7 +53,7 @@ This accepts fresh props and retains React as the rendering implementation. It a
 Add a parallel template tree mirroring useful public component paths:
 
 ```text
-src/handlebars/
+static/src/handlebars/
   index.mjs
   index.cjs
   prepare-view.mjs
