@@ -129,6 +129,9 @@ export type ComponentType = 'description' | 'error-message' | 'field' | 'title'
 export type ViewTemplateName = |
   `shinkansen-cogs/cogs/${CogType}` |
   `shinkansen-cogs/cogs/${CogType}/${ComponentType}` |
+  'shinkansen-cogs/cogs/select/field/option' |
+  'shinkansen-cogs/cogs/select/field/optgroup' |
+  'shinkansen-cogs/cogs/select/field/options' |
   `shinkansen-cogs/components/${ComponentType}` |
   'shinkansen-cogs/components/common/text-content' |
   'shinkansen-cogs/components/common/required' |
@@ -146,13 +149,7 @@ export interface PrepareView {
   (name: string, props?: Props): PreparedView
 }
 
-export type TemplateName = ViewTemplateName |
-  'shinkansen-cogs/components/attributes' |
-  'shinkansen-cogs/components/option' |
-  'shinkansen-cogs/components/optgroup' |
-  'shinkansen-cogs/components/options'
-
-export declare const TEMPLATE_NAMES: readonly TemplateName[]
+export declare const TEMPLATE_NAMES: readonly ViewTemplateName[]
 
 export declare function getTemplateSource (
   templateName: string

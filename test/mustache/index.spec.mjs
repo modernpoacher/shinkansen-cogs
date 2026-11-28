@@ -13,7 +13,7 @@ describe('Mustache companion adapter', () => {
 
     assert.ok(Object.isFrozen(TEMPLATE_NAMES))
     assert.ok(TEMPLATE_NAMES.includes('shinkansen-cogs/cogs/select'))
-    assert.ok(TEMPLATE_NAMES.includes('shinkansen-cogs/components/options'))
+    assert.ok(TEMPLATE_NAMES.includes('shinkansen-cogs/cogs/select/field/options'))
 
     for (const name of TEMPLATE_NAMES) {
       assert.equal(getTemplateSource(name), partials[name])

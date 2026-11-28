@@ -42,11 +42,10 @@ export const TEMPLATE_NAMES = Object.freeze(
       'title'
     ].map((component) => `shinkansen-cogs/cogs/${cog}/${component}`)
   ].flat()).concat([
-    // Mustache uses shared partial files in place of inline partials.
-    'shinkansen-cogs/components/attributes',
-    'shinkansen-cogs/components/option',
-    'shinkansen-cogs/components/optgroup',
-    'shinkansen-cogs/components/options',
+    'shinkansen-cogs/cogs/select/field/option',
+    'shinkansen-cogs/cogs/select/field/optgroup',
+    'shinkansen-cogs/cogs/select/field/options'
+  ]).concat([
     'shinkansen-cogs/components/description',
     'shinkansen-cogs/components/error-message',
     'shinkansen-cogs/components/field',

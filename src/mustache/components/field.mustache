@@ -1,6 +1,6 @@
 {{#isValueCog}}
-<input{{> shinkansen-cogs/components/attributes}}>
+<input{{#hasName}} name="{{name}}"{{/hasName}}{{#hasId}} id="{{id}}"{{/hasId}}{{#required}} required=""{{/required}}{{#disabled}} disabled=""{{/disabled}}{{#readOnly}} readonly=""{{/readOnly}}{{#hasTabIndex}} tabindex="{{tabIndex}}"{{/hasTabIndex}}{{#hasAccessKey}} accesskey="{{accessKey}}"{{/hasAccessKey}}{{#hasPlaceholder}} placeholder="{{placeholder}}"{{/hasPlaceholder}} class="{{className}}"{{#hasType}} type="{{type}}"{{/hasType}}{{#hasValue}} value="{{value}}"{{/hasValue}}>
 {{/isValueCog}}
 {{#isCheckCog}}
-<input{{> shinkansen-cogs/components/attributes}}{{#checked}} checked=""{{/checked}}>
+<input{{#hasName}} name="{{name}}"{{/hasName}}{{#hasId}} id="{{id}}"{{/hasId}}{{#required}} required=""{{/required}}{{#disabled}} disabled=""{{/disabled}}{{#readOnly}} readonly=""{{/readOnly}}{{#hasTabIndex}} tabindex="{{tabIndex}}"{{/hasTabIndex}}{{#hasAccessKey}} accesskey="{{accessKey}}"{{/hasAccessKey}}{{#hasPlaceholder}} placeholder="{{placeholder}}"{{/hasPlaceholder}} class="{{className}}"{{#hasType}} type="{{type}}"{{/hasType}}{{#hasValue}} value="{{value}}"{{/hasValue}} {{#checked}} checked=""{{/checked}}>>
 {{/isCheckCog}}
