@@ -1,1 +1,3 @@
-{{> shinkansen-cogs/components/select}}
+<select{{#hasName}} name="{{name}}"{{/hasName}}{{#hasId}} id="{{id}}"{{/hasId}}{{#required}} required=""{{/required}}{{#disabled}} disabled=""{{/disabled}}{{#readOnly}} readonly=""{{/readOnly}}{{#hasTabIndex}} tabindex="{{tabIndex}}"{{/hasTabIndex}}{{#hasAccessKey}} accesskey="{{accessKey}}"{{/hasAccessKey}}{{#hasPlaceholder}} placeholder="{{placeholder}}"{{/hasPlaceholder}} class="{{className}}"{{#multiple}} multiple=""{{/multiple}}>
+{{> shinkansen-cogs/components/options}}
+</select>

@@ -1,1 +1,6 @@
-{{> shinkansen-cogs/components/input}}
+{{#isValueCog}}
+<input{{> shinkansen-cogs/components/attributes}}>
+{{/isValueCog}}
+{{#isCheckCog}}
+<input{{> shinkansen-cogs/components/attributes}}{{#checked}} checked=""{{/checked}}>
+{{/isCheckCog}}

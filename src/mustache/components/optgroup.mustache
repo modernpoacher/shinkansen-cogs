@@ -1,1 +1,3 @@
-<optgroup{{#hasLabel}} label="{{label}}"{{/hasLabel}}{{#disabled}} disabled=""{{/disabled}}>{{> shinkansen-cogs/components/options}}</optgroup>
+<optgroup{{#hasLabel}} label="{{label}}"{{/hasLabel}}{{#disabled}} disabled=""{{/disabled}}>
+{{#options}}{{> shinkansen-cogs/components/option}}{{/options}}
+</optgroup>
