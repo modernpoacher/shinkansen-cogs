@@ -7,21 +7,21 @@
 {% macro disabled() -%}<span class="is-disabled">*</span>{%- endmacro %}
 {% macro readonly() -%}<span class="is-readonly">*</span>{%- endmacro %}
 
-{% macro title(props, kind="", id=props.id) -%}
+{% macro title(props, cogType="", id=props.id) -%}
   {%- if id and props.title -%}
-    <label for="{{ id }}" class="title{% if kind %} {{ kind }}{% endif %}">{{ textContent(props.title) }}{% if props.required %}{{ required() }}{% endif %}{% if props.disabled %}{{ disabled() }}{% endif %}{% if props.readOnly %}{{ readonly() }}{% endif %}</label>
+    <label for="{{ id }}" class="title{% if cogType %} {{ cogType }}{% endif %}">{{ textContent(props.title) }}{% if props.required %}{{ required() }}{% endif %}{% if props.disabled %}{{ disabled() }}{% endif %}{% if props.readOnly %}{{ readonly() }}{% endif %}</label>
   {%- endif -%}
 {%- endmacro %}
 
-{% macro description(props, kind="") -%}
+{% macro description(props, cogType="") -%}
   {%- if props.description -%}
-    <span class="description{% if kind %} {{ kind }}{% endif %}">{{ textContent(props.description) }}</span>
+    <span class="description{% if cogType %} {{ cogType }}{% endif %}">{{ textContent(props.description) }}</span>
   {%- endif -%}
 {%- endmacro %}
 
-{% macro errorMessage(props, kind="") -%}
+{% macro errorMessage(props, cogType="") -%}
   {%- if props.errorMessage -%}
-    <span class="error-message{% if kind %} {{ kind }}{% endif %}">{{ textContent(props.errorMessage | cogsErrorText) }}</span>
+    <span class="error-message{% if cogType %} {{ cogType }}{% endif %}">{{ textContent(props.errorMessage | cogsErrorText) }}</span>
   {%- endif -%}
 {%- endmacro %}
 
@@ -31,7 +31,7 @@
   {%- endif -%}
 {%- endmacro %}
 
-{% macro attributes(props, kind, id) -%}
+{% macro attributes(props, cogType, id) -%}
   {{- attribute("name", props.name) -}}
   {{- attribute("id", id) -}}
   {%- if props.required %} required=""{% endif -%}
@@ -39,10 +39,10 @@
   {%- if props.readOnly %} readonly=""{% endif -%}
   {{- attribute("tabindex", props.tabIndex) -}}
   {{- attribute("accesskey", props.accessKey) -}}
-  {%- if kind != "checkbox" and kind != "radio" and kind != "select" -%}
+  {%- if cogType != "checkbox" and cogType != "radio" and cogType != "select" -%}
     {{- attribute("placeholder", props.placeholder) -}}
   {%- endif -%}
-  {{ ' ' }}class="input{% if kind %} {{ kind }}{% endif %}"
+  {{ ' ' }}class="input{% if cogType %} {{ cogType }}{% endif %}"
 {%- endmacro %}
 
 {% macro options(items, selected) -%}
@@ -56,28 +56,28 @@
   {%- endfor -%}
 {%- endmacro %}
 
-{% macro field(props, kind="", id=props.id) -%}
-  {%- set check = kind == "checkbox" or kind == "radio" -%}
+{% macro field(props, cogType="", id=props.id) -%}
+  {%- set check = cogType == "checkbox" or cogType == "radio" -%}
   {%- set value = props.value | cogsInputValue -%}
-  {%- if kind and not check and props.defaultValue is defined -%}
+  {%- if cogType and not check and props.defaultValue is defined -%}
     {%- set value = props.defaultValue | cogsString -%}
   {%- endif -%}
-  {%- if kind == "textarea" -%}
-    <textarea{{ attributes(props, kind, id) }}>{% if value[0] == "\n" %}{{ "\n" }}{% endif %}{{ value }}</textarea>
-  {%- elif kind == "select" -%}
-    <select{{ attributes(props, kind, id) }}{% if props.multiple %} multiple=""{% endif %}>{{ options(props.options, props.value | cogsSelectedValues(props.defaultValue, props.multiple)) }}</select>
+  {%- if cogType == "textarea" -%}
+    <textarea{{ attributes(props, cogType, id) }}>{% if value[0] == "\n" %}{{ "\n" }}{% endif %}{{ value }}</textarea>
+  {%- elif cogType == "select" -%}
+    <select{{ attributes(props, cogType, id) }}{% if props.multiple %} multiple=""{% endif %}>{{ options(props.options, props.value | cogsSelectedValues(props.defaultValue, props.multiple)) }}</select>
   {%- else -%}
-    <input{{ attributes(props, kind, id) }}{% if kind %} type="{{ kind }}"{% endif %}{% if kind or props.value is defined and props.value is not null %} value="{{ value }}"{% endif %}{% if check %}{% if props.checked is sameas(true) or props.checked is not sameas(false) and props.defaultChecked %} checked=""{% endif %}{% endif %}>
+    <input{{ attributes(props, cogType, id) }}{% if cogType %} type="{{ cogType }}"{% endif %}{% if cogType or props.value is defined and props.value is not null %} value="{{ value }}"{% endif %}{% if check %}{% if props.checked is sameas(true) or props.checked is not sameas(false) and props.defaultChecked %} checked=""{% endif %}{% endif %}>
   {%- endif -%}
 {%- endmacro %}
 
-{% macro cog(props, kind) -%}
+{% macro cog(props, cogType) -%}
   {%- set id = props.id or props.name -%}
-  <div class="cog{% if props.required %} required{% endif %}{% if props.disabled %} disabled{% endif %}{% if props.readOnly %} readOnly{% endif %}{% if props.errorMessage %} error{% endif %} {{ kind }}">
-    {%- if kind == "checkbox" or kind == "radio" %}{{ field(props, kind, id) }}{% endif -%}
-    {{- title(props, kind, id) -}}
-    {{- description(props, kind) -}}
-    {{- errorMessage(props, kind) -}}
-    {%- if kind != "checkbox" and kind != "radio" %}{{ field(props, kind, id) }}{% endif -%}
+  <div class="cog{% if props.required %} required{% endif %}{% if props.disabled %} disabled{% endif %}{% if props.readOnly %} readOnly{% endif %}{% if props.errorMessage %} error{% endif %} {{ cogType }}">
+    {%- if cogType == "checkbox" or cogType == "radio" %}{{ field(props, cogType, id) }}{% endif -%}
+    {{- title(props, cogType, id) -}}
+    {{- description(props, cogType) -}}
+    {{- errorMessage(props, cogType) -}}
+    {%- if cogType != "checkbox" and cogType != "radio" %}{{ field(props, cogType, id) }}{% endif -%}
   </div>
 {%- endmacro -%}
